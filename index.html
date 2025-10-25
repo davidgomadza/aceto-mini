@@ -1,0 +1,334 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aceto Clock & Containment System</title>
+    <style>
+        /* General Setup */
+        body {
+            background-color: #000a20; /* Deep space color */
+            color: #00ff7f; /* Neon green for data/status */
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            perspective: 1000px; /* For 3D rotation */
+        }
+
+        #container {
+            position: relative;
+            width: 600px;
+            height: 600px;
+            border: 1px solid #005020;
+            margin-bottom: 20px;
+            transform-style: preserve-3d; /* Allows for true 3D placement */
+        }
+
+        /* 1. Central Clock on the Ground */
+        #ground-clock {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background-color: rgba(255, 0, 0, 0.2); /* Red aura/field */
+            border: 3px solid #ff0000;
+            transform: translate(-50%, -50%) rotateX(90deg); /* Lays flat on the ground */
+            z-index: 10;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 0 50px rgba(255, 0, 0, 0.8);
+        }
+        #clock-marker {
+            color: white;
+            font-weight: bold;
+            transform: rotateX(-90deg); /* Counter-rotates text to be readable */
+        }
+
+        /* 2. The 12 Aceto Containment Planets (Surrounding the clock) */
+        #aceto-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 500px;
+            height: 500px;
+            transform: translate(-50%, -50%) rotateX(90deg); /* Lays flat on the ground */
+            transform-style: preserve-3d;
+        }
+
+        .aceto-planet {
+            position: absolute;
+            width: 30px; /* Represents the 1,137 km radius */
+            height: 30px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #a0c0e0, #4682b4); /* Nitrogen Ice look */
+            border: 1px solid #9090ff;
+            box-shadow: 0 0 10px #4682b4;
+            cursor: pointer;
+            transform: translate(-50%, -50%) rotateX(-90deg); /* Keeps the planet's sphere look */
+        }
+
+        /* 4. The Orbital Cooking-Plate (Vertical) */
+        #cooking-plate-orbit {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 550px; /* Orbit radius */
+            height: 550px;
+            transform: translate(-50%, -50%);
+            transform-style: preserve-3d;
+        }
+        #cooking-plate {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 550px;
+            height: 550px;
+            border-radius: 50%;
+            background: repeating-linear-gradient(45deg, #f0f0f0, #e0e0e0 10px, #a0a0a0 10px, #b0b0b0 20px); /* Tilted plate look */
+            border: 5px solid #ff9900; /* Energy border */
+            /* Initial 90 deg vertical tilt, plus 33 deg adjustment */
+            transform: translate(-50%, -50%) rotateY(90deg) rotateX(90deg) rotateZ(33deg);
+            opacity: 0.8;
+            box-shadow: 0 0 30px #ff9900;
+        }
+
+        /* 3. The 3x84 Hovering Aceto Triangle Formations */
+        #hovering-acetos {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            transform-style: preserve-3d;
+        }
+        .hovering-triangle {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            border: 1px dashed rgba(0, 255, 127, 0.5); /* Triangle formation outline */
+            transform: translateZ(-50px) rotateX(0deg); /* Slight hover above ground */
+            transition: transform 1s ease-in-out;
+        }
+        #enemy-target-placeholder {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) translateZ(4px); /* Above the ground clock */
+            padding: 5px 10px;
+            background-color: #ff0000;
+            color: white;
+            font-weight: bold;
+            border-radius: 5px;
+            animation: pulse 1s infinite alternate;
+            transition: transform 2s ease-in, opacity 0.5s;
+        }
+        @keyframes pulse {
+            from { opacity: 1; }
+            to { opacity: 0.5; }
+        }
+
+        /* Control Panel */
+        #control-panel {
+            background-color: #1a1a1a;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #00ff7f;
+            margin-top: 20px;
+            text-align: center;
+        }
+        #control-panel label, #control-panel button {
+            display: block;
+            margin: 10px 0;
+        }
+        #status-log {
+            margin-top: 10px;
+            padding: 10px;
+            border: 1px solid #444;
+            background-color: #0d0d0d;
+            min-height: 20px;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+    <h1>Aceto Clock & Containment System Interface</h1>
+    <div id="container">
+        <div id="ground-clock">
+            <div id="clock-marker">CENTER</div>
+        </div>
+
+        <div id="aceto-ring">
+            </div>
+
+        <div id="hovering-acetos">
+            <div class="hovering-triangle" id="triangle-set-1"></div>
+            <div class="hovering-triangle" id="triangle-set-2"></div>
+            <div class="hovering-triangle" id="triangle-set-3"></div>
+            <div id="enemy-target-placeholder" style="display: none;">ENEMY/TRANSENDER TARGET</div>
+        </div>
+
+        <div id="cooking-plate-orbit">
+            <div id="cooking-plate"></div>
+        </div>
+    </div>
+
+    <div id="control-panel">
+        <h2>System Controls</h2>
+        <label for="speed-control">System Rotation Speed (Rhythm):</label>
+        <input type="range" id="speed-control" min="0.1" max="5" value="1" step="0.1">
+        <span id="current-speed">1x</span>
+        <br>
+        <label for="rotation-angle">Plate Rotation Angle (Base $33^{\circ}$):</label>
+        <input type="range" id="rotation-angle" min="0" max="360" value="33" step="1">
+        <span id="current-angle">$33^{\circ}$</span>
+        <br>
+        <button id="detect-button">Simulate Detection & Disposal (Transenders/MITS AJES)</button>
+        <div id="status-log">Status: Awaiting input...</div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const acetoRing = document.getElementById('aceto-ring');
+            const cookingPlate = document.getElementById('cooking-plate');
+            const speedControl = document.getElementById('speed-control');
+            const currentSpeedSpan = document.getElementById('current-speed');
+            const rotationAngleInput = document.getElementById('rotation-angle');
+            const currentAngleSpan = document.getElementById('current-angle');
+            const detectButton = document.getElementById('detect-button');
+            const statusLog = document.getElementById('status-log');
+            const enemyTarget = document.getElementById('enemy-target-placeholder');
+            const hoveringTriangles = [
+                document.getElementById('triangle-set-1'),
+                document.getElementById('triangle-set-2'),
+                document.getElementById('triangle-set-3')
+            ];
+
+            let currentRotation = 0;
+            let disposalInProgress = false;
+
+            // --- Planet Setup ---
+
+            // Create and position the 12 Aceto planets (one every 30 degrees)
+            for (let i = 0; i < 12; i++) {
+                const planet = document.createElement('div');
+                planet.className = 'aceto-planet';
+                // Placeholder for Aceto image/data: 98% nitrogen ice, $1,137$ km radius.
+                planet.title = `Aceto (Hour ${i * 2}) | Nitrogen Ice Planet | `;
+                const angle = i * 30; // 360 / 12 = 30 degrees
+                const radius = 250; // Half of aceto-ring width (500px)
+
+                // Calculate position based on the circle
+                const x = radius + radius * Math.cos(angle * Math.PI / 180);
+                const y = radius + radius * Math.sin(angle * Math.PI / 180);
+
+                planet.style.left = `${x}px`;
+                planet.style.top = `${y}px`;
+
+                acetoRing.appendChild(planet);
+            }
+
+            // --- Continuous Clockwise Rotation Function ---
+
+            function animate() {
+                if (!disposalInProgress) {
+                    const speedMultiplier = parseFloat(speedControl.value);
+                    // Rotate based on speed control (clockwise motion)
+                    currentRotation += (0.5 * speedMultiplier);
+                   
+                    // Apply rotation to the central ring and the cooking plate orbit
+                    acetoRing.style.transform = `translate(-50%, -50%) rotateX(90deg) rotateZ(${currentRotation}deg)`;
+                }
+
+                // Cooking plate rotation includes its base angle and the system's rotation
+                cookingPlate.style.transform = `translate(-50%, -50%) rotateY(90deg) rotateX(90deg) rotateZ(${parseFloat(rotationAngleInput.value) + currentRotation}deg)`;
+
+                requestAnimationFrame(animate);
+            }
+
+            // --- Control Panel Handlers ---
+
+            // 1. Rotation Speed (Rhythm)
+            speedControl.addEventListener('input', (e) => {
+                currentSpeedSpan.textContent = `${e.target.value}x`;
+            });
+
+            // 2. Plate Rotation Angle Adjustment
+            rotationAngleInput.addEventListener('input', (e) => {
+                currentAngleSpan.textContent = `${e.target.value}°`;
+            });
+
+            // 3. Enemy/Transender Detection and Disposal Simulation
+            detectButton.addEventListener('click', () => {
+                if (disposalInProgress) {
+                    statusLog.innerHTML = "Status: **Disposal sequence already in progress...**";
+                    return;
+                }
+               
+                disposalInProgress = true;
+                statusLog.innerHTML = "Status: **Transender/Enemy/MITS AJES Detected!** Initiating containment sequence...";
+                enemyTarget.style.display = 'block';
+                enemyTarget.style.opacity = '1';
+                enemyTarget.style.transform = 'translate(-50%, -50%) translateZ(4px)'; // Initial position
+
+                // Step 1: Acetos form a triangle and lift the enemy 4 meters
+                setTimeout(() => {
+                    statusLog.innerHTML = "Status: Hovering Acetos forming containment triangle and lifting target **4 meters**...";
+                   
+                    // Visual effect: lift enemy 40px (representing 4m) and bring triangles around
+                    enemyTarget.style.transform = 'translate(-50%, -50%) translateZ(44px)';
+                   
+                    hoveringTriangles.forEach((triangle, index) => {
+                         const offset = 80;
+                         let x = 0, y = 0;
+                         // Position triangles around the center target
+                         if (index === 0) { x = offset; y = -offset / 2; }
+                         if (index === 1) { x = -offset; y = -offset / 2; }
+                         if (index === 2) { x = 0; y = offset; }
+                         triangle.style.transform = `translate(${x}px, ${y}px) translateZ(44px)`; // Lifted to match target
+                    });
+                }, 2000);
+
+                // Step 2: Change angle to 333 degrees for disposal
+                setTimeout(() => {
+                    statusLog.innerHTML = "Status: Changing angle to **$333^{\circ}$** (Disposal Angle)...";
+                    rotationAngleInput.value = 333;
+                    currentAngleSpan.textContent = '333°';
+                }, 4000);
+
+                // Step 3: Disposal/Ejection to Planetbin and Orbit
+                setTimeout(() => {
+                    statusLog.innerHTML = "Status: Target forcefully ejected to **Planetbin** ($3333$ km, $28^{\circ}$ NE) and sent to **The Orbit (7628435)**. **ALL TRANSENDERS DISPOSED.**";
+                   
+                    // Ejection visual effect: target moves away and disappears (Z-depth ejection)
+                    enemyTarget.style.opacity = '0';
+                    enemyTarget.style.transform = 'translate(-50%, -50%) translateZ(800px)';
+                   
+                }, 6000);
+
+                // Step 4: Return to Hoovering Position and normal operation
+                setTimeout(() => {
+                    statusLog.innerHTML = "Status: System returned to hoovering position. Awaiting next detection...";
+                    enemyTarget.style.display = 'none';
+                    // Reset triangle positions (back to z=-50px)
+                    hoveringTriangles.forEach(triangle => {
+                         triangle.style.transform = `translateZ(-50px) rotateX(0deg)`;
+                    });
+                    rotationAngleInput.value = 33; // Reset angle
+                    currentAngleSpan.textContent = '33°';
+                    disposalInProgress = false;
+                }, 8000);
+            });
+
+            // Start the continuous rotation when the page loads
+            animate();
+        });
+    </script>
+</body>
+</html> 
